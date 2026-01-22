@@ -1,26 +1,8 @@
 import { GoogleGenAI, Type } from "@google/genai";
 import { Caption } from "../types";
 
-/**
- * Safely retrieves the API key. 
- * Note: For static deployments on Netlify without a build tool (like Vite), 
- * process.env is usually shimmed or the key is injected.
- */
-const getApiKey = () => {
-  // Check common injection points for Netlify/Frontend environments
-  const key = process.env.API_KEY || (window as any)._env_?.API_KEY;
-  
-  if (!key || key === "undefined") {
-    console.error("AHA STUDIO: API Key missing.");
-    throw new Error(
-      "API Key not found. Please ensure you have added 'API_KEY' to your Netlify Environment Variables (Site Settings > Environment variables) and re-deployed."
-    );
-  }
-  return key;
-};
-
 export async function transcribeAudio(audioBase64: string, signal?: AbortSignal): Promise<Caption[]> {
-  const ai = new GoogleGenAI({ apiKey: getApiKey() });
+  const ai = new GoogleGenAI({ apiKey: process.env.API_KEY });
   
   const prompt = `Transcribe the following audio accurately. 
   Return the results as a JSON array of objects with "id", "start", "end", and "text". 
@@ -61,7 +43,7 @@ export async function transcribeAudio(audioBase64: string, signal?: AbortSignal)
 }
 
 export async function translateCaptions(captions: Caption[], targetLang: string, signal?: AbortSignal): Promise<Caption[]> {
-  const ai = new GoogleGenAI({ apiKey: getApiKey() });
+  const ai = new GoogleGenAI({ apiKey: process.env.API_KEY });
   
   const prompt = `Translate the following video captions into ${targetLang}. 
   Maintain the exact same "id", "start", and "end" values. 
@@ -99,7 +81,7 @@ export async function translateCaptions(captions: Caption[], targetLang: string,
 }
 
 export async function generateSpeech(text: string, signal?: AbortSignal): Promise<string> {
-  const ai = new GoogleGenAI({ apiKey: getApiKey() });
+  const ai = new GoogleGenAI({ apiKey: process.env.API_KEY });
   
   const response = await ai.models.generateContent({
     model: "gemini-2.5-flash-preview-tts",
