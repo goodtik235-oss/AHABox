@@ -1,0 +1,7 @@
+{
+  "name": "AHA STUDIO - AI Video Localizer",
+  "description": "A high-performance video localization suite using Gemini 3 for transcription, translation, and ultra-realistic AI dubbing.",
+  "requestFramePermissions": [
+    "microphone"
+  ]
+}
