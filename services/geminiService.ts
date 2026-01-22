@@ -1,11 +1,19 @@
 import { GoogleGenAI, Type } from "@google/genai";
 import { Caption } from "../types";
 
+/**
+ * Safely retrieves the API key. 
+ * Note: For static deployments on Netlify without a build tool (like Vite), 
+ * process.env is usually shimmed or the key is injected.
+ */
 const getApiKey = () => {
-  const key = process.env.API_KEY;
+  // Check common injection points for Netlify/Frontend environments
+  const key = process.env.API_KEY || (window as any)._env_?.API_KEY;
+  
   if (!key || key === "undefined") {
+    console.error("AHA STUDIO: API Key missing.");
     throw new Error(
-      "Missing Gemini API Key. If you are on Netlify, please add 'API_KEY' to your Environment Variables in the Site Settings dashboard."
+      "API Key not found. Please ensure you have added 'API_KEY' to your Netlify Environment Variables (Site Settings > Environment variables) and re-deployed."
     );
   }
   return key;
